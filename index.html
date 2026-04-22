@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker Semanal – Búsqueda Laboral</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --border: #2a2a2a;
+    --accent: #c8f55a;
+    --accent2: #5af5c8;
+    --text: #e8e8e0;
+    --muted: #666;
+    --done: #2d3d1a;
+    --done-border: #6bbf2a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .header-left h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .header-left h1 span { color: var(--accent); font-style: italic; }
+
+  .header-left p {
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    margin-top: 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* WEEK SELECTOR */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+  }
+
+  .week-nav button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 1.2rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .week-nav button:hover { background: var(--border); }
+
+  #week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text);
+    min-width: 160px;
+    text-align: center;
+  }
+
+  /* PROGRESS BAR */
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .progress-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    min-width: 60px;
+  }
+
+  .progress-bar-wrap {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .streak-badge {
+    background: var(--done);
+    border: 1px solid var(--done-border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-align: center;
+  }
+  .streak-badge .num { font-size: 1.6rem; display: block; font-family: 'DM Serif Display', serif; }
+
+  /* DAYS GRID */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .day-card.today { border-color: var(--accent); }
+
+  .day-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .day-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .day-card.today .day-name { color: var(--accent); }
+
+  .day-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    background: var(--border);
+    padding: 2px 6px;
+    border-radius: 999px;
+    color: var(--muted);
+  }
+
+  .day-tasks { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+  }
+
+  .task-item:hover { border-color: var(--border); }
+
+  .task-item.done {
+    background: var(--done);
+    border-color: var(--done-border);
+    opacity: 0.8;
+  }
+
+  .task-check {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--muted);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .task-item.done .task-check {
+    background: var(--done-border);
+    border-color: var(--done-border);
+  }
+
+  .task-check::after {
+    content: '';
+    display: none;
+    width: 8px;
+    height: 5px;
+    border-left: 2px solid #0e0e0e;
+    border-bottom: 2px solid #0e0e0e;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+  .task-item.done .task-check::after { display: block; }
+
+  .task-text {
+    font-size: 0.72rem;
+    color: var(--text);
+    line-height: 1.4;
+    flex: 1;
+  }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+
+  /* NOTES SECTION */
+  .notes-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 32px;
+  }
+
+  .notes-section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .notes-section h2 span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-style: normal;
+  }
+
+  .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+
+  .note-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .note-card label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .note-card textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 0.72rem;
+    padding: 8px;
+    resize: none;
+    height: 70px;
+    outline: none;
+    transition: border-color 0.2s;
+    font-weight: 300;
+  }
+  .note-card textarea:focus { border-color: var(--accent2); }
+  .note-card textarea::placeholder { color: var(--muted); }
+
+  /* FOOTER */
+  .footer-tip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: center;
+    letter-spacing: 0.08em;
+  }
+
+  /* TODAY INDICATOR */
+  .today-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ANIMATION */
+  .day-card { animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .day-card:nth-child(1) { animation-delay: 0.05s; }
+  .day-card:nth-child(2) { animation-delay: 0.1s; }
+  .day-card:nth-child(3) { animation-delay: 0.15s; }
+  .day-card:nth-child(4) { animation-delay: 0.2s; }
+  .day-card:nth-child(5) { animation-delay: 0.25s; }
+  .day-card:nth-child(6) { animation-delay: 0.3s; }
+  .day-card:nth-child(7) { animation-delay: 0.35s; }
+
+  @media (max-width: 600px) {
+    .days-grid { grid-template-columns: 1fr 1fr; }
+    header { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-left">
+      <h1>Tracker <span>Semanal</span></h1>
+      <p>📍 Búsqueda Laboral · Plan de Acción</p>
+    </div>
+    <div class="week-nav">
+      <button onclick="changeWeek(-1)">‹</button>
+      <span id="week-label">—</span>
+      <button onclick="changeWeek(1)">›</button>
+    </div>
+  </header>
+
+  <div class="progress-section">
+    <div class="progress-text" id="progress-pct">0%</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-label">Progreso esta semana</div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="streak-badge">
+      <span class="num" id="done-count">0</span>
+      tareas completadas
+    </div>
+    <div class="streak-badge">
+      <span class="num" id="total-count">0</span>
+      tareas totales
+    </div>
+  </div>
+
+  <div class="days-grid" id="days-grid"></div>
+
+  <div class="notes-section">
+    <h2>Notas de la semana <span>· reflexiones / resultados</span></h2>
+    <div class="notes-grid" id="notes-grid"></div>
+  </div>
+
+  <div class="footer-tip">💡 Haz clic en cada tarea para marcarla · Los datos se guardan automáticamente</div>
+</div>
+
+<script>
+const PLAN = {
+  Lunes:    ["LinkedIn", "Career Website", "1 msg de networking"],
+  Martes:   ["Computrabajo", "Multitrabajo", "Indeed"],
+  Miércoles:["Inglés", "Networking", "Get on Board", "Práctica de SQL"],
+  Jueves:   ["Upwork", "Glassdoor", "Práctica entrevista técnica", "Proyecto a Github"],
+  Viernes:  ["Inglés", "Follow up reclutadores", "Website (empresas consumo masivo)"],
+  Sábado:   ["Inglés", "Hiring Room", "Career Website", "Headhunters Adeco"],
+  Domingo:  ["Inglés", "Práctica técnica"]
+};
+
+const DAYS_ORDER = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const TODAY_NAME = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"][new Date().getDay()];
+
+let currentWeekOffset = 0;
+
+function getWeekKey(offset) {
+  const now = new Date();
+  const day = now.getDay();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - (day === 0 ? 6 : day - 1) + offset * 7);
+  return monday.toISOString().slice(0, 10);
+}
+
+function getWeekLabel(offset) {
+  const key = getWeekKey(offset);
+  const monday = new Date(key);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  const fmt = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  const label = offset === 0 ? ' · Esta semana' : offset === -1 ? ' · Semana pasada' : '';
+  return `${fmt(monday)} – ${fmt(sunday)}${label}`;
+}
+
+function storageKey(weekKey) { return `tracker_${weekKey}`; }
+function notesKey(weekKey) { return `notes_${weekKey}`; }
+
+function loadData(weekKey) {
+  try { return JSON.parse(localStorage.getItem(storageKey(weekKey))) || {}; }
+  catch { return {}; }
+}
+
+function saveData(weekKey, data) {
+  localStorage.setItem(storageKey(weekKey), JSON.stringify(data));
+}
+
+function loadNotes(weekKey) {
+  try { return JSON.parse(localStorage.getItem(notesKey(weekKey))) || {}; }
+  catch { return {}; }
+}
+
+function saveNotes(weekKey, notes) {
+  localStorage.setItem(notesKey(weekKey), JSON.stringify(notes));
+}
+
+function taskId(day, idx) { return `${day}_${idx}`; }
+
+function updateProgress(data) {
+  let total = 0, done = 0;
+  for (const day of DAYS_ORDER) {
+    PLAN[day].forEach((_, i) => {
+      total++;
+      if (data[taskId(day, i)]) done++;
+    });
+  }
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('done-count').textContent = done;
+  document.getElementById('total-count').textContent = total;
+}
+
+function render() {
+  const weekKey = getWeekKey(currentWeekOffset);
+  document.getElementById('week-label').textContent = getWeekLabel(currentWeekOffset);
+
+  const data = loadData(weekKey);
+  const notes = loadNotes(weekKey);
+
+  // DAYS
+  const grid = document.getElementById('days-grid');
+  grid.innerHTML = '';
+
+  for (const [di, day] of DAYS_ORDER.entries()) {
+    const tasks = PLAN[day];
+    const isToday = day === TODAY_NAME && currentWeekOffset === 0;
+
+    const card = document.createElement('div');
+    card.className = 'day-card' + (isToday ? ' today' : '');
+    card.style.animationDelay = `${di * 0.05}s`;
+
+    const doneCount = tasks.filter((_, i) => data[taskId(day, i)]).length;
+
+    card.innerHTML = `
+      <div class="day-header">
+        <span class="day-name">${isToday ? '<span class="today-dot"></span>' : ''}${day}</span>
+        <span class="day-badge">${doneCount}/${tasks.length}</span>
+      </div>
+      <div class="day-tasks" id="tasks-${di}"></div>
+    `;
+
+    grid.appendChild(card);
+
+    const taskContainer = card.querySelector(`#tasks-${di}`);
+    tasks.forEach((task, i) => {
+      const id = taskId(day, i);
+      const isDone = !!data[id];
+      const btn = document.createElement('button');
+      btn.className = 'task-item' + (isDone ? ' done' : '');
+      btn.innerHTML = `<div class="task-check"></div><span class="task-text">${task}</span>`;
+      btn.onclick = () => {
+        data[id] = !data[id];
+        saveData(weekKey, data);
+        render();
+      };
+      taskContainer.appendChild(btn);
+    });
+  }
+
+  // NOTES
+  const notesGrid = document.getElementById('notes-grid');
+  notesGrid.innerHTML = '';
+  const noteTopics = ["Postulaciones enviadas", "Respuestas recibidas", "Entrevistas agendadas", "Aprendizajes clave", "Obstáculos", "Próximos pasos"];
+  noteTopics.forEach(topic => {
+    const card = document.createElement('div');
+    card.className = 'note-card';
+    const slug = topic.replace(/\s+/g, '_');
+    card.innerHTML = `
+      <label>${topic}</label>
+      <textarea placeholder="Escribe aquí..." id="note_${slug}">${notes[slug] || ''}</textarea>
+    `;
+    notesGrid.appendChild(card);
+    setTimeout(() => {
+      const ta = document.getElementById(`note_${slug}`);
+      if (ta) ta.addEventListener('input', () => {
+        notes[slug] = ta.value;
+        saveNotes(weekKey, notes);
+      });
+    }, 0);
+  });
+
+  updateProgress(data);
+}
+
+function changeWeek(dir) {
+  currentWeekOffset += dir;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
