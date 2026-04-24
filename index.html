@@ -13,7 +13,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: 'Sora', sans-serif; font-weight: 300; min-height: 100vh; padding: 40px 20px; }
-  .container { max-width: 1150px; margin: 0 auto; }
+  .container { max-width: 1250px; margin: 0 auto; }
 
   header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 40px; flex-wrap: wrap; gap: 20px; }
   .header-left h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2rem,5vw,3.2rem); line-height: 1; letter-spacing: -0.02em; }
@@ -37,7 +37,8 @@
   .stat-badge { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--muted); text-align: center; }
   .stat-badge .num { font-size: 1.6rem; display: block; font-family: 'DM Serif Display', serif; color: var(--text); }
 
-  .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  /* ── DAYS GRID ─────────────────────────────────────────────── */
+  .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; margin-bottom: 28px; }
   .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
   .day-card.today { border-color: var(--accent); }
   .day-header { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
@@ -47,15 +48,23 @@
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
   .day-badge { font-family: 'DM Mono', monospace; font-size: 0.6rem; background: var(--border); padding: 2px 7px; border-radius: 999px; color: var(--muted); }
   .day-tasks { padding: 8px; display: flex; flex-direction: column; gap: 5px; }
-  .task-item { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 8px; background: var(--surface); border: 1px solid transparent; cursor: pointer; transition: all 0.2s; text-align: left; width: 100%; font-family: inherit; }
+
+  /* task row: check + editable text + delete */
+  .task-item { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 8px; background: var(--surface); border: 1px solid transparent; transition: all 0.2s; }
   .task-item:hover { border-color: var(--border); }
   .task-item.done { background: var(--done); border-color: var(--done-border); opacity: 0.75; }
-  .task-check { width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .task-check { width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; cursor: pointer; }
   .task-item.done .task-check { background: var(--done-border); border-color: var(--done-border); }
   .task-check::after { content:''; display:none; width:8px; height:5px; border-left:2px solid #0e0e0e; border-bottom:2px solid #0e0e0e; transform:rotate(-45deg) translateY(-1px); }
   .task-item.done .task-check::after { display:block; }
-  .task-text { font-size: 0.7rem; color: var(--text); line-height: 1.3; flex: 1; }
-  .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+  .task-text-input {
+    font-size: 0.7rem; color: var(--text); line-height: 1.3; flex: 1;
+    background: transparent; border: none; outline: none;
+    font-family: 'Sora', sans-serif; font-weight: 300;
+    cursor: text; padding: 0;
+  }
+  .task-item.done .task-text-input { text-decoration: line-through; color: var(--muted); }
+  .task-text-input:focus { color: var(--accent); }
   .task-del { background: none; border: none; color: var(--muted); font-size: 0.75rem; cursor: pointer; padding: 0 2px; opacity: 0; transition: opacity 0.2s; flex-shrink: 0; }
   .task-item:hover .task-del { opacity: 1; }
   .task-del:hover { color: var(--danger); }
@@ -69,16 +78,17 @@
   .post-section.active { display: block; }
   .tasks-section.hidden { display: none; }
 
-  .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; margin-bottom: 28px; }
-  .post-stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-  .post-stat .label { font-family: 'DM Mono', monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
-  .post-stat .value { font-family: 'DM Serif Display', serif; font-size: 2.2rem; }
-  .post-stat.week .value { color: var(--accent); }
-  .post-stat.total .value { color: var(--accent2); }
-  .post-stat.resp .value { color: var(--accent3); }
-  .post-stat.entrev .value { color: #a78bfa; }
+  /* ── COUNTERS ──────────────────────────────────────────────── */
+  .counters-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .counter-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+  .counter-card .label { font-family: 'DM Mono', monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
+  .counter-card .value { font-family: 'DM Serif Display', serif; font-size: 2.4rem; }
+  .counter-card.week .value  { color: var(--accent); }
+  .counter-card.total .value { color: var(--accent2); }
+  .counter-card.resp .value  { color: var(--accent3); }
+  .counter-card.entrev .value{ color: #a78bfa; }
 
-  /* FORM */
+  /* ── FORM ──────────────────────────────────────────────────── */
   .add-post-form { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 20px; }
   .add-post-form h3 { font-family: 'DM Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 16px; }
   .form-divider { font-family: 'DM Mono', monospace; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin: 16px 0 10px; border-top: 1px solid var(--border); padding-top: 12px; }
@@ -97,7 +107,7 @@
   .btn-add-post { margin-top: 16px; background: var(--accent); border: none; border-radius: 8px; color: #0e0e0e; font-family: 'DM Mono', monospace; font-size: 0.72rem; font-weight: 500; padding: 10px 22px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.08em; transition: opacity 0.2s; }
   .btn-add-post:hover { opacity: 0.85; }
 
-  /* TABLE */
+  /* ── TABLE ─────────────────────────────────────────────────── */
   .post-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
   .post-table-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px; }
   .post-table-header h3 { font-family: 'DM Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
@@ -105,25 +115,36 @@
   .filter-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.6rem; padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s; text-transform: uppercase; }
   .filter-btn.active { background: var(--border); color: var(--text); }
   .table-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; min-width: 650px; }
-  th { font-family: 'DM Mono', monospace; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  td { font-size: 0.72rem; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  th { font-family: 'DM Mono', monospace; font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 10px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { font-size: 0.71rem; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   tr:last-child td { border-bottom: none; }
-  tr:hover td { background: var(--card); }
-  .status-select { background: var(--card); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.6rem; padding: 3px 6px; outline: none; cursor: pointer; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* inline editable cells */
+  .editable { background: transparent; border: 1px solid transparent; border-radius: 5px; color: var(--text); font-family: 'Sora', sans-serif; font-size: 0.71rem; font-weight: 300; padding: 3px 5px; width: 100%; outline: none; transition: border-color 0.2s; min-width: 60px; }
+  .editable:focus { border-color: var(--accent); background: var(--card); }
+  .editable-select { background: var(--card); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.6rem; padding: 3px 6px; outline: none; cursor: pointer; }
+  .editable-select:focus { border-color: var(--accent); }
+
   .del-post { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.8rem; padding: 2px 5px; border-radius: 4px; transition: color 0.2s; }
   .del-post:hover { color: var(--danger); }
-  .view-btn { background: none; border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-size: 0.6rem; font-family: 'DM Mono', monospace; padding: 3px 8px; border-radius: 6px; transition: all 0.2s; white-space: nowrap; }
-  .view-btn:hover { border-color: var(--accent2); color: var(--accent2); }
   .link-cell a { color: var(--accent2); text-decoration: none; font-family: 'DM Mono', monospace; font-size: 0.6rem; }
   .link-cell a:hover { text-decoration: underline; }
   .mod-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-family: 'DM Mono', monospace; font-size: 0.58rem; white-space: nowrap; }
-  .mod-badge.remoto { background: #1a3d2a; color: var(--accent2); border: 1px solid #2a6d4a; }
-  .mod-badge.presencial { background: #1a2a3d; color: #5ab4f5; border: 1px solid #2a4a7d; }
-  .mod-badge.hibrido { background: #2d1a3d; color: #c55af5; border: 1px solid #5a2a7d; }
+  .mod-badge.remoto    { background:#1a3d2a; color:var(--accent2); border:1px solid #2a6d4a; }
+  .mod-badge.presencial{ background:#1a2a3d; color:#5ab4f5;       border:1px solid #2a4a7d; }
+  .mod-badge.hibrido   { background:#2d1a3d; color:#c55af5;       border:1px solid #5a2a7d; }
+  .status-pill { display:inline-block; padding:2px 8px; border-radius:999px; font-family:'DM Mono',monospace; font-size:0.56rem; white-space:nowrap; }
+  .status-pill.applied    { background:#1a2a3d; color:#5ab4f5; border:1px solid #2a4a7d; }
+  .status-pill.screening  { background:#2d2a1a; color:#f5d55a; border:1px solid #6d5a2a; }
+  .status-pill.technical  { background:#2a1a3d; color:#a55af5; border:1px solid #5a2a7d; }
+  .status-pill.final      { background:#1a3d2a; color:var(--accent2); border:1px solid #2a6d4a; }
+  .status-pill.offer      { background:#2d3d1a; color:var(--accent); border:1px solid #6bbf2a; }
+  .status-pill.rejected   { background:#3d1a1a; color:var(--danger); border:1px solid #7d2a2a; }
   .empty-state { padding: 48px; text-align: center; color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.72rem; }
 
-  /* MODAL */
+  /* ── MODAL ─────────────────────────────────────────────────── */
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s; backdrop-filter: blur(4px); }
   .modal-overlay.open { opacity: 1; pointer-events: all; }
   .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 580px; max-height: 88vh; overflow-y: auto; padding: 30px; position: relative; transform: translateY(20px); transition: transform 0.25s; }
@@ -142,13 +163,19 @@
   .modal-notes p { font-size: 0.78rem; color: var(--text); line-height: 1.6; white-space: pre-wrap; margin-top: 6px; }
   .modal-status-row { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
   .modal-status-row label { font-family: 'DM Mono', monospace; font-size: 0.62rem; text-transform: uppercase; color: var(--muted); }
-
   .footer-tip { font-family: 'DM Mono', monospace; font-size: 0.63rem; color: var(--muted); text-align: center; margin-top: 32px; letter-spacing: 0.06em; }
 
-  @media (max-width: 600px) {
-    .days-grid { grid-template-columns: 1fr 1fr; }
-    header { flex-direction: column; align-items: flex-start; }
-    .modal-grid { grid-template-columns: 1fr; }
+  .notes-block { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-top: 4px; margin-bottom: 28px; }
+  .notes-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .notes-title { font-family: 'DM Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+  .notes-saved { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--muted); transition: opacity 0.4s; }
+  .notes-textarea { width: 100%; min-height: 140px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: 'Sora', sans-serif; font-size: 0.78rem; font-weight: 300; line-height: 1.7; padding: 14px 16px; outline: none; resize: vertical; transition: border-color 0.2s; }
+  .notes-textarea:focus { border-color: var(--accent); }
+  .notes-textarea::placeholder { color: var(--muted); }
+    .days-grid{grid-template-columns:1fr 1fr}
+    header{flex-direction:column;align-items:flex-start}
+    .modal-grid{grid-template-columns:1fr}
+    .counters-row{grid-template-columns:1fr 1fr}
   }
 </style>
 </head>
@@ -185,25 +212,52 @@
   <!-- TASKS -->
   <div class="tasks-section" id="tasks-section">
     <div class="days-grid" id="days-grid"></div>
-    <div class="footer-tip">✏️ Clic para marcar · + para agregar · ✕ para eliminar · Se guarda automáticamente</div>
+    <div class="footer-tip">✏️ Clic en el texto para editar la tarea · Checkbox para marcar como hecha · + para agregar · ✕ para eliminar</div>
+
+    <!-- NOTAS SEMANALES -->
+    <div class="notes-block">
+      <div class="notes-header">
+        <span class="notes-title">📝 Notas de la semana</span>
+        <span class="notes-saved" id="notes-saved"></span>
+      </div>
+      <textarea class="notes-textarea" id="weekly-notes" placeholder="Apuntes, ideas, recordatorios, reflexiones de la semana…"></textarea>
+    </div>
   </div>
 
   <!-- POSTULACIONES -->
   <div class="post-section" id="post-section">
 
-    <div class="post-grid">
-      <div class="post-stat week"><div class="label">Esta semana</div><div class="value" id="ps-week">0</div><div style="font-size:0.62rem;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">postulaciones</div></div>
-      <div class="post-stat total"><div class="label">Total histórico</div><div class="value" id="ps-total">0</div><div style="font-size:0.62rem;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">postulaciones</div></div>
-      <div class="post-stat resp"><div class="label">Respuestas</div><div class="value" id="ps-resp">0</div><div style="font-size:0.62rem;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">recibidas total</div></div>
-      <div class="post-stat entrev"><div class="label">Entrevistas</div><div class="value" id="ps-entrev">0</div><div style="font-size:0.62rem;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">agendadas total</div></div>
+    <div class="counters-row">
+      <div class="counter-card week">
+        <div class="label">Esta semana</div>
+        <div class="value" id="ps-week">0</div>
+        <div style="font-size:0.62rem;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">postulaciones</div>
+      </div>
+      <div class="counter-card total">
+        <div class="label">Total histórico</div>
+        <div class="value" id="ps-total">0</div>
+        <div style="font-size:0.62rem;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">postulaciones</div>
+      </div>
+      <div class="counter-card resp">
+        <div class="label">Respuestas</div>
+        <div class="value" id="ps-resp">0</div>
+        <div style="font-size:0.62rem;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">recibidas total</div>
+      </div>
+      <div class="counter-card entrev">
+        <div class="label">Entrevistas</div>
+        <div class="value" id="ps-entrev">0</div>
+        <div style="font-size:0.62rem;color:var(--muted);margin-top:4px;font-family:'DM Mono',monospace">agendadas total</div>
+      </div>
     </div>
 
+    <!-- FORM -->
     <div class="add-post-form">
       <h3>+ Registrar postulación</h3>
 
       <div class="form-divider" style="border-top:none;padding-top:0;margin-top:0">Empresa & cargo</div>
       <div class="form-row">
         <div class="form-field"><label>Empresa *</label><input type="text" id="f-empresa" placeholder="Ej: Unilever"></div>
+        <div class="form-field"><label>Industria</label><input type="text" id="f-industria" placeholder="Ej: Banca, Retail…"></div>
         <div class="form-field"><label>Cargo</label><input type="text" id="f-cargo" placeholder="Ej: Analista de Marketing"></div>
         <div class="form-field"><label>Ubicación</label><input type="text" id="f-locacion" placeholder="Ej: Quito, Ecuador"></div>
       </div>
@@ -221,51 +275,55 @@
           </select>
         </div>
         <div class="form-field"><label>Rango salarial</label><input type="text" id="f-salario" placeholder="Ej: $800 – $1,200"></div>
-        <div class="form-field"><label>Fecha *</label><input type="date" id="f-fecha"></div>
+        <div class="form-field"><label>Fecha postulación *</label><input type="date" id="f-fecha"></div>
+        <div class="form-field"><label>Fecha follow-up</label><input type="date" id="f-followup"></div>
       </div>
 
       <div class="form-divider">Reclutadora & contacto</div>
       <div class="form-row">
         <div class="form-field"><label>Nombre reclutadora</label><input type="text" id="f-reclutadora" placeholder="Ej: María González"></div>
+        <div class="form-field"><label>Email / LinkedIn reclutadora</label><input type="text" id="f-reclutadora-email" placeholder="Ej: maria@empresa.com"></div>
         <div class="form-field"><label>Link de postulación</label><input type="url" id="f-link" placeholder="https://…"></div>
         <div class="form-field">
           <label>Estado</label>
           <select id="f-estado">
-            <option value="enviada">Enviada</option>
-            <option value="respuesta">Respuesta recibida</option>
-            <option value="entrevista">Entrevista</option>
-            <option value="en-proceso">En proceso</option>
-            <option value="rechazada">Rechazada</option>
+            <option value="applied">Applied</option>
+            <option value="screening">Screening</option>
+            <option value="technical">Technical</option>
+            <option value="final">Final</option>
+            <option value="offer">Offer</option>
+            <option value="rejected">Rejected</option>
           </select>
         </div>
       </div>
 
       <div class="form-divider">Notas</div>
       <div class="form-row">
-        <div class="form-field full"><label>Notas adicionales</label><textarea id="f-notas" placeholder="Requisitos, impresiones de la empresa, próximos pasos, preguntas para la entrevista…"></textarea></div>
+        <div class="form-field full"><label>Notas adicionales</label><textarea id="f-notas" placeholder="Requisitos, impresiones, próximos pasos, preguntas para la entrevista…"></textarea></div>
       </div>
 
       <button class="btn-add-post" onclick="addPostulacion()">Guardar postulación</button>
     </div>
 
+    <!-- TABLE -->
     <div class="post-table-wrap">
       <div class="post-table-header">
         <h3>Historial de postulaciones</h3>
         <div class="filter-btns">
           <button class="filter-btn active" onclick="setFilter('todas',this)">Todas</button>
           <button class="filter-btn" onclick="setFilter('semana',this)">Esta semana</button>
-          <button class="filter-btn" onclick="setFilter('entrevista',this)">Entrevistas</button>
+          <button class="filter-btn" onclick="setFilter('screening',this)">Screening+</button>
           <button class="filter-btn" onclick="setFilter('remoto',this)">Remoto</button>
         </div>
       </div>
       <div class="table-scroll"><div id="post-table-body"></div></div>
     </div>
 
-    <div class="footer-tip" style="margin-top:20px">👁 "Ver detalle" para ver toda la info · El total histórico acumula todas las semanas</div>
+    <div class="footer-tip" style="margin-top:20px">✏️ Clic en cualquier celda para editar · Los cambios se guardan automáticamente</div>
   </div>
 </div>
 
-<!-- MODAL -->
+<!-- MODAL detalle -->
 <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
   <div class="modal">
     <button class="modal-close" onclick="closeModalDirect()">✕</button>
@@ -274,6 +332,7 @@
 </div>
 
 <script>
+// ── DEFAULT DATA ───────────────────────────────────────────────
 const DEFAULT_PLAN = {
   Lunes:     ["LinkedIn","Career Website","1 msg de networking"],
   Martes:    ["Computrabajo","Multitrabajo","Indeed"],
@@ -283,12 +342,25 @@ const DEFAULT_PLAN = {
   Sábado:    ["Inglés","Hiring Room","Career Website","Headhunters Adeco"],
   Domingo:   ["Inglés","Práctica técnica"]
 };
+
+const DEFAULT_POSTS = [
+  {id:1,empresa:"Produbanco",industria:"Banca",cargo:"Ingeniero de Datos",locacion:"Quito",fecha:"2026-02-03",plataforma:"Multitrabajo",reclutadora:"",reclutadoraEmail:"",link:"https://www.multitrabajos.com/empleos/ingeniero-de-datos-produbanco-grupo-promerica-1118138896.html",estado:"applied",modalidad:"presencial",salario:"",followup:"",notas:""},
+  {id:2,empresa:"Comercio",industria:"",cargo:"Analista de Logística",locacion:"Quito",fecha:"2026-02-03",plataforma:"Multitrabajo",reclutadora:"",reclutadoraEmail:"",link:"https://www.multitrabajos.com/empleos/analista-de-logistica-1118141993.html",estado:"applied",modalidad:"hibrido",salario:"",followup:"",notas:""},
+  {id:3,empresa:"PPM Digital Business Developers",industria:"",cargo:"Analista de Conciliaciones",locacion:"Quito",fecha:"2026-03-05",plataforma:"LinkedIn",reclutadora:"Anngie Sánchez",reclutadoraEmail:"https://www.linkedin.com/jobs/view/4380469315",link:"https://www.linkedin.com/jobs/view/4380469315",estado:"applied",modalidad:"hibrido",salario:"",followup:"",notas:"Título de tercer nivel en Contabilidad, Finanzas, Administración de Empresas, Economía o carreras afines. Mínimo 3 años de experiencia en conciliaciones contables o financieras. Manejo de Excel avanzado. Power BI deseable. Conocimientos básicos en normativa tributaria."},
+  {id:4,empresa:"Persona",industria:"Startups",cargo:"Asistente Virtual",locacion:"",fecha:"2026-03-05",plataforma:"LinkedIn",reclutadora:"",reclutadoraEmail:"",link:"https://www.linkedin.com/jobs/view/4378477973",estado:"applied",modalidad:"remoto",salario:"",followup:"",notas:""},
+  {id:5,empresa:"CS Outsource",industria:"Real Estate",cargo:"Asistente Virtual",locacion:"",fecha:"2026-03-05",plataforma:"LinkedIn",reclutadora:"",reclutadoraEmail:"",link:"https://www.linkedin.com/jobs/view/4370714784",estado:"applied",modalidad:"remoto",salario:"",followup:"",notas:""},
+  {id:6,empresa:"YO IT Consulting",industria:"Desarrollo de Software",cargo:"AI Trainer / Data Annotator",locacion:"Abu Dabi",fecha:"2026-04-20",plataforma:"LinkedIn",reclutadora:"",reclutadoraEmail:"",link:"https://www.linkedin.com/jobs/view/4403692736",estado:"applied",modalidad:"remoto",salario:"$50 – $100 / hour",followup:"",notas:"Contrato"},
+  {id:7,empresa:"Confidential Careers",industria:"Recruitment Agency",cargo:"Asistente de Ingresos",locacion:"Quito",fecha:"2026-04-20",plataforma:"LinkedIn",reclutadora:"",reclutadoraEmail:"",link:"https://www.linkedin.com/jobs/search/?currentJobId=4404389427",estado:"applied",modalidad:"presencial",salario:"$600",followup:"",notas:""},
+  {id:8,empresa:"Etafashion",industria:"Retail",cargo:"Analista de Datos",locacion:"Quito",fecha:"2026-04-23",plataforma:"LinkedIn",reclutadora:"",reclutadoraEmail:"",link:"https://www.linkedin.com/jobs/view/4405240178",estado:"applied",modalidad:"presencial",salario:"",followup:"",notas:""},
+];
+
 const DAYS_ORDER = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
 const TODAY_NAME = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"][new Date().getDay()];
-let currentWeekOffset = 0, currentFilter = 'todas', currentTab = 'tareas';
+let currentWeekOffset = 0, currentFilter = 'todas';
 
-const ls   = (k,fb) => { try { const v=localStorage.getItem(k); return v!==null?JSON.parse(v):fb; } catch{return fb;} };
-const lsSet = (k,v) => { try { localStorage.setItem(k,JSON.stringify(v)); } catch{} };
+// ── STORAGE ────────────────────────────────────────────────────
+const ls    = (k,fb) => { try{ const v=localStorage.getItem(k); return v!==null?JSON.parse(v):fb; }catch{return fb;} };
+const lsSet = (k,v)  => { try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} };
 
 function getWeekKey(off=currentWeekOffset){
   const n=new Date(), d=n.getDay(), m=new Date(n);
@@ -302,22 +374,23 @@ function getWeekLabel(off=currentWeekOffset){
   const t=off===0?' · Esta semana':off===-1?' · Semana pasada':'';
   return `${f(m)} – ${f(s)}${t}`;
 }
-const getPlan = ()=>ls('plan_v2',DEFAULT_PLAN);
-const savePlan = p=>lsSet('plan_v2',p);
-const getChecked = wk=>ls('checked_'+wk,{});
+const getPlan     = ()=>ls('plan_v2',DEFAULT_PLAN);
+const savePlan    = p=>lsSet('plan_v2',p);
+const getChecked  = wk=>ls('checked_'+wk,{});
 const saveChecked = (wk,d)=>lsSet('checked_'+wk,d);
-const getAllPost = ()=>ls('postulaciones_v3',[]);
-const savePost = l=>lsSet('postulaciones_v3',l);
+const getAllPost   = ()=>ls('postulaciones_v4',null) ?? (()=>{ lsSet('postulaciones_v4',DEFAULT_POSTS); return DEFAULT_POSTS; })();
+const savePost    = l=>lsSet('postulaciones_v4',l);
 
+// ── TABS ───────────────────────────────────────────────────────
 function switchTab(tab){
-  currentTab=tab;
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',(i===0&&tab==='tareas')||(i===1&&tab==='postulaciones')));
   document.getElementById('tasks-section').classList.toggle('hidden',tab!=='tareas');
   document.getElementById('post-section').classList.toggle('active',tab==='postulaciones');
   if(tab==='postulaciones') renderPost();
 }
-function changeWeek(d){ currentWeekOffset+=d; render(); }
+function changeWeek(d){ currentWeekOffset+=d; render(); loadNotes(); }
 
+// ── TASKS RENDER ───────────────────────────────────────────────
 function render(){
   const wk=getWeekKey();
   document.getElementById('week-label').textContent=getWeekLabel();
@@ -348,11 +421,30 @@ function render(){
     const c=card.querySelector(`#dt-${di}`);
     tasks.forEach((task,i)=>{
       const isDone=!!chk[`${day}_${i}`];
-      const btn=document.createElement('button');
-      btn.className='task-item'+(isDone?' done':'');
-      btn.innerHTML=`<div class="task-check"></div><span class="task-text">${task}</span><button class="task-del" onclick="event.stopPropagation();deleteTask('${day}',${i})">✕</button>`;
-      btn.onclick=()=>toggleTask(day,i);
-      c.appendChild(btn);
+      const row=document.createElement('div');
+      row.className='task-item'+(isDone?' done':'');
+
+      const chkDiv=document.createElement('div');
+      chkDiv.className='task-check';
+      chkDiv.onclick=()=>toggleTask(day,i);
+
+      const inp=document.createElement('input');
+      inp.type='text';
+      inp.className='task-text-input';
+      inp.value=task;
+      inp.title='Clic para editar';
+      inp.onblur=()=>renameTask(day,i,inp.value);
+      inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
+
+      const del=document.createElement('button');
+      del.className='task-del';
+      del.textContent='✕';
+      del.onclick=()=>deleteTask(day,i);
+
+      row.appendChild(chkDiv);
+      row.appendChild(inp);
+      row.appendChild(del);
+      c.appendChild(row);
     });
   });
 
@@ -366,6 +458,13 @@ function render(){
 
 function toggleTask(day,idx){ const wk=getWeekKey(), chk=getChecked(wk); chk[`${day}_${idx}`]=!chk[`${day}_${idx}`]; saveChecked(wk,chk); render(); }
 function addTask(day,di){ const inp=document.getElementById(`inp-${di}`), v=inp.value.trim(); if(!v)return; const p=getPlan(); if(!p[day])p[day]=[]; p[day].push(v); savePlan(p); inp.value=''; render(); }
+function renameTask(day,idx,val){
+  const v=val.trim(); if(!v) return;
+  const p=getPlan(); if(!p[day])return;
+  p[day][idx]=v; savePlan(p);
+  // update badge only
+  render();
+}
 function deleteTask(day,idx){
   const p=getPlan(); p[day].splice(idx,1); savePlan(p);
   const wk=getWeekKey(), chk=getChecked(wk), nc={};
@@ -373,47 +472,77 @@ function deleteTask(day,idx){
   saveChecked(wk,nc); render();
 }
 
-// ── POSTULACIONES ─────────────────────────────────────────────
-function getWeekRange(){ const m=new Date(getWeekKey()+'T00:00:00'), s=new Date(m); s.setDate(m.getDate()+6); s.setHours(23,59,59); return{start:m,end:s}; }
-function isThisWeek(ds){ const d=new Date(ds+'T12:00:00'), {start,end}=getWeekRange(); return d>=start&&d<=end; }
+// ── WEEK RANGE ─────────────────────────────────────────────────
+function getWeekRange(){
+  const m=new Date(getWeekKey()+'T00:00:00'), s=new Date(m);
+  s.setDate(m.getDate()+6); s.setHours(23,59,59);
+  return{start:m,end:s};
+}
+function isThisWeek(ds){
+  const d=new Date(ds+'T12:00:00'), {start,end}=getWeekRange();
+  return d>=start&&d<=end;
+}
 
+// ── POSTULACIONES ──────────────────────────────────────────────
 function addPostulacion(){
   const empresa=document.getElementById('f-empresa').value.trim();
   const fecha=document.getElementById('f-fecha').value;
   if(!empresa||!fecha){ alert('Empresa y fecha son obligatorios'); return; }
   const list=getAllPost();
   list.unshift({
-    id:Date.now(), empresa, fecha,
-    cargo:       document.getElementById('f-cargo').value.trim(),
-    locacion:    document.getElementById('f-locacion').value.trim(),
-    plataforma:  document.getElementById('f-plataforma').value.trim(),
-    modalidad:   document.getElementById('f-modalidad').value,
-    salario:     document.getElementById('f-salario').value.trim(),
-    reclutadora: document.getElementById('f-reclutadora').value.trim(),
-    link:        document.getElementById('f-link').value.trim(),
-    notas:       document.getElementById('f-notas').value.trim(),
-    estado:      document.getElementById('f-estado').value,
+    id: Date.now(),
+    empresa, fecha,
+    industria:       document.getElementById('f-industria').value.trim(),
+    cargo:           document.getElementById('f-cargo').value.trim(),
+    locacion:        document.getElementById('f-locacion').value.trim(),
+    plataforma:      document.getElementById('f-plataforma').value.trim(),
+    modalidad:       document.getElementById('f-modalidad').value,
+    salario:         document.getElementById('f-salario').value.trim(),
+    followup:        document.getElementById('f-followup').value,
+    reclutadora:     document.getElementById('f-reclutadora').value.trim(),
+    reclutadoraEmail:document.getElementById('f-reclutadora-email').value.trim(),
+    link:            document.getElementById('f-link').value.trim(),
+    notas:           document.getElementById('f-notas').value.trim(),
+    estado:          document.getElementById('f-estado').value,
   });
   savePost(list);
-  ['f-empresa','f-cargo','f-locacion','f-plataforma','f-salario','f-reclutadora','f-link','f-notas'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
+  ['f-empresa','f-industria','f-cargo','f-locacion','f-plataforma','f-salario','f-reclutadora','f-reclutadora-email','f-link','f-notas'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
   document.getElementById('f-modalidad').value='';
-  document.getElementById('f-estado').value='enviada';
+  document.getElementById('f-estado').value='applied';
+  document.getElementById('f-followup').value='';
   renderPost();
 }
 
-function updateStatus(id,s){ const l=getAllPost(), it=l.find(p=>p.id===id); if(it){it.estado=s; savePost(l); renderPost();} }
-function deletePost(id){ if(!confirm('¿Eliminar esta postulación?'))return; savePost(getAllPost().filter(p=>p.id!==id)); renderPost(); }
-function setFilter(f,btn){ currentFilter=f; document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderPost(); }
+// inline cell edit helpers
+function updateField(id, field, val){
+  const l=getAllPost(), it=l.find(p=>p.id===id);
+  if(it){ it[field]=val; savePost(l); }
+}
+function updateStatus(id,s){
+  const l=getAllPost(), it=l.find(p=>p.id===id);
+  if(it){ it.estado=s; savePost(l); renderPost(); }
+}
+function deletePost(id){
+  if(!confirm('¿Eliminar esta postulación?')) return;
+  savePost(getAllPost().filter(p=>p.id!==id));
+  renderPost();
+}
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderPost();
+}
 
-const BL={ enviada:'Enviada', respuesta:'Respuesta', entrevista:'Entrevista', rechazada:'Rechazada', 'en-proceso':'En proceso' };
-const SO=['enviada','respuesta','entrevista','en-proceso','rechazada'];
-const ML={ remoto:'🌐 Remoto', presencial:'🏢 Presencial', hibrido:'🔀 Híbrido' };
+const STATUS_LABEL={ applied:'Applied', screening:'Screening', technical:'Technical', final:'Final', offer:'Offer', rejected:'Rejected' };
+const STATUS_ORDER =['applied','screening','technical','final','offer','rejected'];
+const MOD_LABEL={ remoto:'🌐 Remoto', presencial:'🏢 Presencial', hibrido:'🔀 Híbrido' };
 
 function renderPost(){
   const all=getAllPost();
   const tw=all.filter(p=>isThisWeek(p.fecha));
-  const rs=all.filter(p=>['respuesta','entrevista'].includes(p.estado));
-  const en=all.filter(p=>p.estado==='entrevista');
+  const rs=all.filter(p=>['screening','technical','final','offer'].includes(p.estado));
+  const en=all.filter(p=>['technical','final','offer'].includes(p.estado));
   document.getElementById('ps-week').textContent=tw.length;
   document.getElementById('ps-total').textContent=all.length;
   document.getElementById('ps-resp').textContent=rs.length;
@@ -421,63 +550,90 @@ function renderPost(){
 
   let fil=all;
   if(currentFilter==='semana') fil=tw;
-  else if(currentFilter==='entrevista') fil=en;
+  else if(currentFilter==='screening') fil=all.filter(p=>['screening','technical','final','offer'].includes(p.estado));
   else if(currentFilter==='remoto') fil=all.filter(p=>p.modalidad==='remoto');
 
   const body=document.getElementById('post-table-body');
   if(!fil.length){ body.innerHTML='<div class="empty-state">No hay postulaciones registradas aún ✦</div>'; return; }
 
   const rows=fil.map(p=>{
-    const opts=SO.map(s=>`<option value="${s}" ${p.estado===s?'selected':''}>${BL[s]}</option>`).join('');
-    const ds=p.fecha?new Date(p.fecha+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}):'—';
-    const mod=p.modalidad?`<span class="mod-badge ${p.modalidad}">${ML[p.modalidad]}</span>`:'—';
-    const lnk=p.link?`<a href="${p.link}" target="_blank" rel="noopener">🔗 Ver</a>`:'—';
+    const ds=p.fecha?new Date(p.fecha+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'2-digit'}):'—';
+    const fu=p.followup?new Date(p.followup+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'}):'—';
+    const statusOpts=STATUS_ORDER.map(s=>`<option value="${s}"${p.estado===s?' selected':''}>${STATUS_LABEL[s]}</option>`).join('');
+    const modOpts=`<option value="">—</option><option value="remoto"${p.modalidad==='remoto'?' selected':''}>Remoto</option><option value="presencial"${p.modalidad==='presencial'?' selected':''}>Presencial</option><option value="hibrido"${p.modalidad==='hibrido'?' selected':''}>Híbrido</option>`;
+    const lnk=p.link?`<a href="${p.link}" target="_blank" rel="noopener">🔗</a>`:'';
+
     return `<tr>
-      <td>${ds}</td>
-      <td><strong>${p.empresa}</strong>${p.locacion?`<br><span style="color:var(--muted);font-size:0.6rem">📍 ${p.locacion}</span>`:''}</td>
-      <td>${p.cargo||'—'}</td>
-      <td>${mod}</td>
-      <td style="font-family:'DM Mono',monospace;font-size:0.65rem">${p.salario||'—'}</td>
-      <td class="link-cell">${lnk}</td>
-      <td><select class="status-select" onchange="updateStatus(${p.id},this.value)">${opts}</select></td>
-      <td style="white-space:nowrap">
-        <button class="view-btn" onclick="openModal(${p.id})">Ver detalle</button>
-        <button class="del-post" onclick="deletePost(${p.id})">🗑</button>
+      <td><input class="editable" style="width:80px" value="${escH(ds)}" readonly title="Editar fecha en 'Ver detalle'"></td>
+      <td>
+        <input class="editable" style="min-width:100px" value="${escH(p.empresa)}" onblur="updateField(${p.id},'empresa',this.value)" title="Empresa">
+        <br><input class="editable" style="min-width:80px;font-size:0.6rem;color:var(--muted)" value="${escH(p.industria||'')}" placeholder="Industria" onblur="updateField(${p.id},'industria',this.value)">
+      </td>
+      <td><input class="editable" style="min-width:110px" value="${escH(p.cargo||'')}" placeholder="—" onblur="updateField(${p.id},'cargo',this.value)"></td>
+      <td><input class="editable" style="min-width:70px" value="${escH(p.locacion||'')}" placeholder="—" onblur="updateField(${p.id},'locacion',this.value)"></td>
+      <td><input class="editable" style="width:75px" value="${escH(p.fecha||'')}" type="date" onblur="updateField(${p.id},'fecha',this.value)"></td>
+      <td><input class="editable" style="min-width:80px" value="${escH(p.plataforma||'')}" placeholder="—" onblur="updateField(${p.id},'plataforma',this.value)"></td>
+      <td>
+        <input class="editable" style="min-width:90px" value="${escH(p.reclutadora||'')}" placeholder="Nombre" onblur="updateField(${p.id},'reclutadora',this.value)">
+        <br><input class="editable" style="min-width:90px;font-size:0.6rem;color:var(--muted)" value="${escH(p.reclutadoraEmail||'')}" placeholder="Email / LinkedIn" onblur="updateField(${p.id},'reclutadoraEmail',this.value)">
+      </td>
+      <td class="link-cell">${lnk} <input class="editable" style="min-width:55px;font-size:0.6rem" value="${escH(p.link||'')}" placeholder="URL" onblur="updateField(${p.id},'link',this.value)"></td>
+      <td>
+        <select class="editable-select" onchange="updateStatus(${p.id},this.value)">${statusOpts}</select>
+      </td>
+      <td><input class="editable" style="width:80px" value="${escH(p.followup||'')}" type="date" onblur="updateField(${p.id},'followup',this.value)" title="Follow-up"></td>
+      <td><input class="editable" style="min-width:80px" value="${escH(p.salario||'')}" placeholder="—" onblur="updateField(${p.id},'salario',this.value)"></td>
+      <td>
+        <select class="editable-select" onchange="updateField(${p.id},'modalidad',this.value)">${modOpts}</select>
+      </td>
+      <td>
+        <button class="del-post" onclick="deletePost(${p.id})" title="Eliminar">🗑</button>
       </td>
     </tr>`;
   }).join('');
 
-  body.innerHTML=`<table><thead><tr><th>Fecha</th><th>Empresa</th><th>Cargo</th><th>Modalidad</th><th>Salario</th><th>Link</th><th>Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  body.innerHTML=`<table>
+    <thead><tr>
+      <th>Fecha</th><th>Empresa / Industria</th><th>Cargo</th><th>Ubicación</th>
+      <th>Fecha Post.</th><th>Plataforma</th><th>Reclutadora / Contacto</th>
+      <th>Link</th><th>Estado</th><th>Follow-up</th><th>Salario</th><th>Modalidad</th><th></th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
 }
 
-// ── MODAL ─────────────────────────────────────────────────────
-function openModal(id){
-  const p=getAllPost().find(x=>x.id===id); if(!p) return;
-  const ds=p.fecha?new Date(p.fecha+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'—';
-  const opts=SO.map(s=>`<option value="${s}" ${p.estado===s?'selected':''}>${BL[s]}</option>`).join('');
-  document.getElementById('modal-content').innerHTML=`
-    <h2>${p.empresa}</h2>
-    <div class="modal-sub">${p.cargo||'Cargo no especificado'} · ${ds}</div>
-    <div class="modal-grid">
-      <div class="mf"><div class="mf-label">Ubicación</div><div class="mf-val">${p.locacion||'—'}</div></div>
-      <div class="mf"><div class="mf-label">Modalidad</div><div class="mf-val">${p.modalidad?ML[p.modalidad]:'—'}</div></div>
-      <div class="mf"><div class="mf-label">Plataforma</div><div class="mf-val">${p.plataforma||'—'}</div></div>
-      <div class="mf"><div class="mf-label">Rango salarial</div><div class="mf-val">${p.salario||'—'}</div></div>
-      <div class="mf"><div class="mf-label">Reclutadora</div><div class="mf-val">${p.reclutadora||'—'}</div></div>
-      <div class="mf"><div class="mf-label">Link</div><div class="mf-val">${p.link?`<a href="${p.link}" target="_blank" rel="noopener">Abrir postulación ↗</a>`:'—'}</div></div>
-    </div>
-    ${p.notas?`<div class="modal-notes"><div class="mf-label">Notas</div><p>${p.notas}</p></div>`:''}
-    <div class="modal-status-row">
-      <label>Estado:</label>
-      <select class="status-select" style="font-size:0.75rem;padding:6px 10px" onchange="updateStatus(${p.id},this.value);closeModalDirect()">${opts}</select>
-    </div>`;
-  document.getElementById('modal-overlay').classList.add('open');
-}
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── MODAL ──────────────────────────────────────────────────────
 function closeModal(e){ if(e.target===document.getElementById('modal-overlay')) closeModalDirect(); }
 function closeModalDirect(){ document.getElementById('modal-overlay').classList.remove('open'); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModalDirect(); });
 
+// ── NOTES ──────────────────────────────────────────────────────
+function loadNotes(){
+  const ta=document.getElementById('weekly-notes');
+  if(!ta) return;
+  ta.value=ls('notes_'+getWeekKey(),'');
+}
+function initNotes(){
+  const ta=document.getElementById('weekly-notes');
+  if(!ta) return;
+  loadNotes();
+  let timer;
+  ta.addEventListener('input',()=>{
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      lsSet('notes_'+getWeekKey(), ta.value);
+      const saved=document.getElementById('notes-saved');
+      saved.textContent='guardado ✓';
+      setTimeout(()=>saved.textContent='',2000);
+    },600);
+  });
+}
+
+// ── INIT ───────────────────────────────────────────────────────
 render();
+initNotes();
 </script>
 </body>
 </html>
